@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Humanitarian Aid Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: beneficiaries
+    description: Beneficiary management
+  - name: aid-items
+    description: Aid items management
+  - name: distribution-centers
+    description: Distribution centers management
+  - name: users
+    description: Users and roles management
+  - name: distributions
+    description: Aid distribution transactions
+  - name: reports
+    description: Reports and statistics
+  - name: import
+    description: Data import operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,522 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /beneficiaries:
+    get:
+      operationId: listBeneficiaries
+      tags: [beneficiaries]
+      summary: List all beneficiaries
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: centerId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of beneficiaries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BeneficiaryListResponse"
+    post:
+      operationId: createBeneficiary
+      tags: [beneficiaries]
+      summary: Create a beneficiary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBeneficiaryBody"
+      responses:
+        "201":
+          description: Beneficiary created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beneficiary"
+
+  /beneficiaries/{id}:
+    get:
+      operationId: getBeneficiary
+      tags: [beneficiaries]
+      summary: Get a beneficiary by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Beneficiary found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beneficiary"
+    put:
+      operationId: updateBeneficiary
+      tags: [beneficiaries]
+      summary: Update a beneficiary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBeneficiaryBody"
+      responses:
+        "200":
+          description: Beneficiary updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beneficiary"
+    delete:
+      operationId: deleteBeneficiary
+      tags: [beneficiaries]
+      summary: Delete a beneficiary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /beneficiaries/import:
+    post:
+      operationId: importBeneficiaries
+      tags: [import]
+      summary: Import beneficiaries from uploaded data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportBeneficiariesBody"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+
+  /aid-items:
+    get:
+      operationId: listAidItems
+      tags: [aid-items]
+      summary: List all aid items
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of aid items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AidItem"
+    post:
+      operationId: createAidItem
+      tags: [aid-items]
+      summary: Create an aid item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAidItemBody"
+      responses:
+        "201":
+          description: Aid item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AidItem"
+
+  /aid-items/{id}:
+    put:
+      operationId: updateAidItem
+      tags: [aid-items]
+      summary: Update an aid item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAidItemBody"
+      responses:
+        "200":
+          description: Aid item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AidItem"
+    delete:
+      operationId: deleteAidItem
+      tags: [aid-items]
+      summary: Delete an aid item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /distribution-centers:
+    get:
+      operationId: listDistributionCenters
+      tags: [distribution-centers]
+      summary: List all distribution centers
+      responses:
+        "200":
+          description: List of distribution centers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DistributionCenter"
+    post:
+      operationId: createDistributionCenter
+      tags: [distribution-centers]
+      summary: Create a distribution center
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDistributionCenterBody"
+      responses:
+        "201":
+          description: Distribution center created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistributionCenter"
+
+  /distribution-centers/{id}:
+    put:
+      operationId: updateDistributionCenter
+      tags: [distribution-centers]
+      summary: Update a distribution center
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDistributionCenterBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistributionCenter"
+    delete:
+      operationId: deleteDistributionCenter
+      tags: [distribution-centers]
+      summary: Delete a distribution center
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /distributions:
+    get:
+      operationId: listDistributions
+      tags: [distributions]
+      summary: List all distribution transactions
+      parameters:
+        - name: centerId
+          in: query
+          schema:
+            type: integer
+        - name: beneficiaryId
+          in: query
+          schema:
+            type: integer
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of distributions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistributionListResponse"
+    post:
+      operationId: createDistribution
+      tags: [distributions]
+      summary: Record a distribution transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDistributionBody"
+      responses:
+        "201":
+          description: Distribution recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distribution"
+
+  /distributions/scan:
+    post:
+      operationId: scanCard
+      tags: [distributions]
+      summary: Process a card/barcode scan for distribution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanCardBody"
+      responses:
+        "200":
+          description: Scan result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+
+  /reports/summary:
+    get:
+      operationId: getReportSummary
+      tags: [reports]
+      summary: Get distribution summary statistics
+      parameters:
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+        - name: centerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportSummary"
+
+  /reports/by-center:
+    get:
+      operationId: getReportByCenter
+      tags: [reports]
+      summary: Get distribution stats grouped by center
+      responses:
+        "200":
+          description: Stats by center
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CenterStats"
+
+  /reports/by-item:
+    get:
+      operationId: getReportByItem
+      tags: [reports]
+      summary: Get distribution stats grouped by aid item
+      responses:
+        "200":
+          description: Stats by item
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ItemStats"
+
+  /reports/daily:
+    get:
+      operationId: getReportDaily
+      tags: [reports]
+      summary: Get daily distribution stats
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Daily stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +562,520 @@ components:
       required:
         - status
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    Beneficiary:
+      type: object
+      properties:
+        id:
+          type: integer
+        nationalId:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        familySize:
+          type: integer
+        status:
+          type: string
+        centerId:
+          type: integer
+          nullable: true
+        centerName:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        cardNumber:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - nationalId
+        - name
+        - familySize
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateBeneficiaryBody:
+      type: object
+      properties:
+        nationalId:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        familySize:
+          type: integer
+        status:
+          type: string
+          default: active
+        centerId:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        cardNumber:
+          type: string
+          nullable: true
+      required:
+        - nationalId
+        - name
+        - familySize
+
+    UpdateBeneficiaryBody:
+      type: object
+      properties:
+        nationalId:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        familySize:
+          type: integer
+        status:
+          type: string
+        centerId:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        cardNumber:
+          type: string
+          nullable: true
+
+    BeneficiaryListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Beneficiary"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    ImportBeneficiariesBody:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateBeneficiaryBody"
+      required:
+        - records
+
+    ImportResult:
+      type: object
+      properties:
+        imported:
+          type: integer
+        skipped:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+      required:
+        - imported
+        - skipped
+        - errors
+
+    AidItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        quantityPerFamily:
+          type: number
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - quantityPerFamily
+        - createdAt
+
+    CreateAidItemBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        quantityPerFamily:
+          type: number
+        description:
+          type: string
+          nullable: true
+      required:
+        - name
+        - quantityPerFamily
+
+    DistributionCenter:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+          nullable: true
+        manager:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - isActive
+        - createdAt
+
+    CreateDistributionCenterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+          nullable: true
+        manager:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+      required:
+        - name
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        role:
+          type: string
+        centerId:
+          type: integer
+          nullable: true
+        centerName:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - username
+        - fullName
+        - role
+        - isActive
+        - createdAt
+
+    CreateUserBody:
+      type: object
+      properties:
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        role:
+          type: string
+        centerId:
+          type: integer
+          nullable: true
+        password:
+          type: string
+        isActive:
+          type: boolean
+      required:
+        - username
+        - fullName
+        - role
+        - password
+
+    UpdateUserBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        role:
+          type: string
+        centerId:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+
+    Distribution:
+      type: object
+      properties:
+        id:
+          type: integer
+        beneficiaryId:
+          type: integer
+        beneficiaryName:
+          type: string
+          nullable: true
+        beneficiaryNationalId:
+          type: string
+          nullable: true
+        centerId:
+          type: integer
+          nullable: true
+        centerName:
+          type: string
+          nullable: true
+        aidItemId:
+          type: integer
+          nullable: true
+        aidItemName:
+          type: string
+          nullable: true
+        quantity:
+          type: number
+        distributedAt:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - beneficiaryId
+        - quantity
+        - distributedAt
+        - createdAt
+
+    CreateDistributionBody:
+      type: object
+      properties:
+        beneficiaryId:
+          type: integer
+        centerId:
+          type: integer
+          nullable: true
+        aidItemId:
+          type: integer
+          nullable: true
+        quantity:
+          type: number
+        distributedAt:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - beneficiaryId
+        - quantity
+
+    DistributionListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Distribution"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    ScanCardBody:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+        centerId:
+          type: integer
+          nullable: true
+        aidItemId:
+          type: integer
+          nullable: true
+      required:
+        - cardNumber
+
+    ScanResult:
+      type: object
+      properties:
+        beneficiary:
+          $ref: "#/components/schemas/Beneficiary"
+        alreadyDistributed:
+          type: boolean
+        lastDistribution:
+          $ref: "#/components/schemas/Distribution"
+          nullable: true
+        message:
+          type: string
+      required:
+        - beneficiary
+        - alreadyDistributed
+        - message
+
+    ReportSummary:
+      type: object
+      properties:
+        totalBeneficiaries:
+          type: integer
+        activeBeneficiaries:
+          type: integer
+        totalDistributions:
+          type: integer
+        totalFamiliesServed:
+          type: integer
+        totalCenters:
+          type: integer
+        activeCenters:
+          type: integer
+        totalAidItems:
+          type: integer
+        distributionsToday:
+          type: integer
+        distributionsThisMonth:
+          type: integer
+      required:
+        - totalBeneficiaries
+        - activeBeneficiaries
+        - totalDistributions
+        - totalFamiliesServed
+        - totalCenters
+        - activeCenters
+        - totalAidItems
+        - distributionsToday
+        - distributionsThisMonth
+
+    CenterStats:
+      type: object
+      properties:
+        centerId:
+          type: integer
+        centerName:
+          type: string
+        distributionCount:
+          type: integer
+        beneficiaryCount:
+          type: integer
+      required:
+        - centerId
+        - centerName
+        - distributionCount
+        - beneficiaryCount
+
+    ItemStats:
+      type: object
+      properties:
+        itemId:
+          type: integer
+        itemName:
+          type: string
+        totalQuantity:
+          type: number
+        distributionCount:
+          type: integer
+      required:
+        - itemId
+        - itemName
+        - totalQuantity
+        - distributionCount
+
+    DailyStat:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+      required:
+        - date
+        - count

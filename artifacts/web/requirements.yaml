@@ -1,0 +1,24 @@
+packages:
+  "xlsx": "Client-side Excel file parsing for beneficiary data import"
+  "recharts": "Data visualization for reporting modules"
+  "date-fns": "Date formatting and manipulation"
+  "lucide-react": "Beautiful consistent iconography"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation integration for forms"
+  "zod": "Schema validation for forms"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+  "framer-motion": "Smooth page transitions and component animations"
+
+images:
+  - path: "artifacts/web/public/images/auth-bg.png"
+    description: "Abstract modern geometric background in deep navy blue and calm teal colors, professional government style, subtle light gradients, very clean and minimal."
+    aspect_ratio: "16:9"
+  - path: "artifacts/web/public/images/logo-icon.png"
+    description: "Minimalist icon representing humanitarian aid, a stylized hands holding a box or a drop, geometric, monocolor white on transparent."
+    aspect_ratio: "1:1"
+
+notes:
+  - App relies on logical CSS properties (start/end instead of left/right) to support RTL.
+  - Expects @workspace/api-client-react for Tanstack Query hooks.
+  - Document dir="rtl" is set programmatically in App.tsx.
